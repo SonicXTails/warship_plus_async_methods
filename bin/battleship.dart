@@ -7,12 +7,10 @@ import 'package:dart_2/battleship_engine.dart';
 import 'package:dart_2/ai_isolate.dart';
 
 Future<void> main(List<String> args) async {
-  // Outer replay loop
   while (true) {
     final engine = BattleshipEngine(size: 8);
     final aiKnown = List.generate(engine.size, (_) => List.filled(engine.size, -1));
 
-    // Подписка на события (все сообщения — на русском)
     engine.events.listen((e) {
       if (e.type == 'setup') stdout.writeln('Доски подготовлены. Игра начинается.');
       if (e.type == 'hit') {
@@ -42,14 +40,12 @@ Future<void> main(List<String> args) async {
     stdout.writeln('Добро пожаловать в Морской бой (консоль).');
     stdout.writeln('Введите координаты, например A1, B3. Ряды A-${String.fromCharCode(64+engine.size)}');
 
-    // Choose mode
     stdout.writeln('Выберите режим: 1) Против ИИ  2) Два игрока');
     String? modeLine = stdin.readLineSync();
     final vsAi = modeLine != '2';
 
     final shipSizes = [4,3,3,2,2];
 
-    // Player placement
     stdout.writeln('\nРазместите корабли. Введите R для случайной расстановки или размещайте вручную.');
     stdout.write('Случайная расстановка? (Y/N): ');
     String? rp = stdin.readLineSync();
@@ -86,7 +82,6 @@ Future<void> main(List<String> args) async {
       }
     }
 
-    // Opponent placement
     if (!vsAi) {
       stdout.writeln('\nРазмещение игрока 2: случайно? (Y/N): ');
       String? rp2 = stdin.readLineSync();
@@ -124,7 +119,6 @@ Future<void> main(List<String> args) async {
       }
     }
 
-    // Main game loop
     while (true) {
       stdout.writeln('\nВаш вид доски противника:');
       stdout.writeln(engine.aiBoard.render(reveal: false));
@@ -202,7 +196,6 @@ Future<void> main(List<String> args) async {
       }
     }
 
-    // Игра окончена; показать статистику и предложить сыграть снова
     stdout.writeln('\n--- Игра окончена ---');
     stdout.writeln(engine.statsString());
     engine.dispose();

@@ -21,7 +21,7 @@ class Ship {
 }
 
 class GameEvent {
-  final String type; // 'shot', 'result', 'win', etc
+  final String type; 
   final dynamic data;
   GameEvent(this.type, this.data);
 }
@@ -55,7 +55,6 @@ class Board {
     return false;
   }
 
-  // Manual placement: place at start with orientation 'H' or 'V'. Returns false if cannot place.
   bool placeShipAt(int startR, int startC, int length, bool horiz) {
     if (horiz) {
       if (startC + length > size) return false;
@@ -74,7 +73,6 @@ class Board {
     return true;
   }
 
-  // Mark adjacent cells around a ship as miss (used after sinking)
   void markAdjacentAroundShip(Ship ship) {
     final deltas = [-1, 0, 1];
     for (var p in ship.parts) {
@@ -120,7 +118,6 @@ class BattleshipEngine {
   final Board aiBoard;
   final StreamController<GameEvent> _events = StreamController.broadcast();
   Stream<GameEvent> get events => _events.stream;
-  // Simple stats
   int playerShots = 0;
   int playerHits = 0;
   int aiShots = 0;
@@ -131,9 +128,7 @@ class BattleshipEngine {
         aiBoard = Board(size);
 
   Future<void> setupRandomBoards() async {
-    // Setup may be CPU/light IO-bound; return a Future so caller can await
     final rnd = Random();
-    // Ship sizes: 4,3,3,2,2 (simple)
     final ships = [4, 3, 3, 2, 2];
     for (var len in ships) {
       playerBoard.placeShipRandom(len, rnd);
@@ -142,9 +137,7 @@ class BattleshipEngine {
     _events.add(GameEvent('setup', {'size': size}));
   }
 
-  // Fire at opponent board; isPlayerShot indicates whether player shot AI or vice versa
   Future<String> fireAt(Board target, Coord coord, {required bool isPlayerShot}) async {
-    // We wrap shot handling in a Future to allow asynchronous delays or integration
     return Future(() {
       int r = coord.r, c = coord.c;
       var cur = target.grid[r][c];
@@ -158,7 +151,6 @@ class BattleshipEngine {
         target.hits.add(coord);
         if (isPlayerShot) playerHits++; else aiHits++;
         _events.add(GameEvent('hit', {'coord': coord, 'byPlayer': isPlayerShot}));
-        // If ship sunk, mark adjacency
         for (var ship in target.ships) {
           if (ship.parts.any((p) => p == coord) && ship.isSunk(target.hits)) {
             target.markAdjacentAroundShip(ship);
@@ -181,7 +173,6 @@ class BattleshipEngine {
     _events.close();
   }
 
-  // Reset boards and stats
   void reset({bool randomSetup = true}) {
     playerBoard.ships.clear();
     aiBoard.ships.clear();
